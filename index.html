@@ -1,0 +1,535 @@
+﻿!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Sand Pond Water Quality Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #2C3E50;
+    background: #FFFFFF;
+    line-height: 1.65;
+    padding: 1.5rem 1rem;
+    font-size: 15px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+    color: #1B4F72;
+    letter-spacing: -0.01em;
+  }
+  .sub { font-size: 15px; color: #5D6D7E; margin: 0 0 0.4rem; }
+  .source { font-size: 13px; color: #85929E; margin: 0 0 2.5rem; font-style: italic; }
+
+  h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #1B4F72;
+    margin: 2.75rem 0 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid #5DADE2;
+    letter-spacing: -0.005em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+  }
+  .tile {
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid #E8EEF2;
+    box-shadow: 0 2px 8px rgba(27, 79, 114, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(27, 79, 114, 0.08);
+  }
+  .tile-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .tile-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+    color: #1B4F72;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 14px;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .good { background: #D4EFDF; color: #1E6B3A; }
+  .caution { background: #FCEDB1; color: #7D5A00; }
+
+  .why {
+    font-size: 13.5px;
+    color: #2C3E50;
+    margin: 0 0 10px;
+    line-height: 1.6;
+  }
+  .why strong { color: #1B4F72; font-weight: 600; }
+
+  .dep-line {
+    font-size: 12.5px;
+    color: #5D6D7E;
+    margin: 0 0 14px;
+    padding: 8px 12px;
+    background: #EAF2F8;
+    border-radius: 6px;
+    border-left: 3px solid #2E86C1;
+    line-height: 1.55;
+  }
+  .dep-line strong { color: #1B4F72; }
+
+  .chart-wrap { position: relative; width: 100%; height: 155px; }
+  .big-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    background: #FFFFFF;
+    border-radius: 10px;
+    border: 1px solid #E8EEF2;
+    box-shadow: 0 2px 8px rgba(27, 79, 114, 0.04);
+    padding: 1.4rem;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .scard {
+    background: #F8FBFD;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    border: 1px solid #E8EEF2;
+  }
+  .scard-lbl {
+    font-size: 12px;
+    color: #5D6D7E;
+    margin: 0 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+  .scard-val {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    color: #1B4F72;
+  }
+
+  .summary-box {
+    background: linear-gradient(135deg, #EAF2F8 0%, #F8FBFD 100%);
+    border-radius: 10px;
+    padding: 1.5rem 1.75rem;
+    border-left: 4px solid #2E86C1;
+    margin-top: 2rem;
+  }
+  .summary-box p { margin: 0 0 0.6rem; font-size: 15px; color: #2C3E50; }
+  .summary-box p:last-child { margin: 0; }
+  .summary-box strong { color: #1B4F72; font-weight: 700; }
+
+  .footer-note {
+    font-size: 12px;
+    color: #85929E;
+    margin-top: 2rem;
+    line-height: 1.7;
+    padding-top: 1.25rem;
+    border-top: 1px solid #E8EEF2;
+    font-style: italic;
+  }
+  .footer-note strong { color: #5D6D7E; font-style: normal; font-weight: 600; }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 13px;
+    color: #5D6D7E;
+    margin-bottom: 10px;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .scorecard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .sc-tile {
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    border: 1px solid;
+    box-shadow: 0 2px 8px rgba(27, 79, 114, 0.04);
+  }
+  .sc-cat {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .sc-rate {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  .sc-desc { font-size: 13px; margin: 0; line-height: 1.55; }
+
+  @media (max-width: 600px) {
+    body { padding: 1rem 0.75rem; font-size: 14px; }
+    h1 { font-size: 26px; }
+    h2 { font-size: 19px; }
+    .big-chart-wrap { height: 280px; padding: 1rem; }
+    .tile { padding: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Sand Pond Water Quality</h1>
+<p class="sub">Sanford, Maine &middot; MIDAS #3862 &middot; Station 1 (deepest point of the pond)</p>
+<p class="source">Forty years of measurements compiled from Lake Stewards of Maine and St.Germain Engineering Annual Monitoring Reports.</p>
+
+<h2>Long-Term Water Clarity, 1984 &ndash; 2024</h2>
+<div class="legend-row">
+  <span><span class="legend-dot" style="background:#2E86C1"></span>Annual average</span>
+  <span><span class="legend-dot" style="background:#AED6F1"></span>Min/max range that year</span>
+</div>
+<div class="big-chart-wrap"><canvas id="clarity"></canvas></div>
+
+<div class="summary-cards">
+  <div class="scard"><p class="scard-lbl">40-year average</p><p class="scard-val">13.9 ft</p></div>
+  <div class="scard"><p class="scard-lbl">Clearest year</p><p class="scard-val">2002 &mdash; 17.7 ft</p></div>
+  <div class="scard"><p class="scard-lbl">Most turbid</p><p class="scard-val">2023 &mdash; 10.8 ft</p></div>
+  <div class="scard"><p class="scard-lbl">Most recent (2024)</p><p class="scard-val">14.8 ft</p></div>
+  <div class="scard"><p class="scard-lbl">Long-term trend</p><p class="scard-val">Stable</p></div>
+</div>
+
+<h2>Chlorophyll-a &mdash; Algae Indicator</h2>
+<div class="big-chart-wrap" style="height:240px"><canvas id="chlorophyll"></canvas></div>
+<div class="summary-cards">
+  <div class="scard"><p class="scard-lbl">Overall average</p><p class="scard-val">4.4 &micro;g/L</p></div>
+  <div class="scard"><p class="scard-lbl">Best on record</p><p class="scard-val">2018 &mdash; 3.0 &micro;g/L</p></div>
+  <div class="scard"><p class="scard-lbl">Algae blooms ever</p><p class="scard-val">Zero</p></div>
+</div>
+<div class="dep-line" style="margin-top:18px">
+  <strong>Why this matters:</strong> Chlorophyll-a directly measures the algae living in the water &mdash; the green pigment they use for photosynthesis. High values mean algal blooms, which deplete oxygen, harm fish, and can make swimming unsafe. <strong>DEP rating:</strong> Below 5 &micro;g/L = oligotrophic (cleanest); 5&ndash;10 = mesotrophic; above 10 = eutrophic (impaired). Sand Pond at 4.4 &micro;g/L sits firmly in the cleanest category.
+</div>
+
+<h2>Recent Parameters in Detail, 2020 &ndash; 2023</h2>
+<p class="sub" style="margin-bottom:1.25rem">Six parameters tracked annually by St.Germain Engineering at Station 1, surface (0.5 ft).</p>
+
+<div class="grid">
+
+  <div class="tile">
+    <div class="tile-h"><p class="tile-name">Total phosphorus</p><span class="badge good">Improving</span></div>
+    <p class="why"><strong>Why this matters:</strong> Phosphorus is the master nutrient that feeds algae. The single biggest threat to most Maine lakes is too much phosphorus from septic systems, lawn fertilizer, and stormwater runoff. Once it's in the lake, it stays for decades.</p>
+    <div class="dep-line"><strong>DEP rating:</strong> Below 0.012 mg/L = good (oligotrophic); 0.012&ndash;0.025 = caution; above 0.025 = impaired. Sand Pond &lt; 0.010 = excellent.</div>
+    <div class="chart-wrap"><canvas id="c2"></canvas></div>
+  </div>
+
+  <div class="tile">
+    <div class="tile-h"><p class="tile-name">pH</p><span class="badge good">Healthy</span></div>
+    <p class="why"><strong>Why this matters:</strong> pH measures acidity. Acid rain has historically threatened New England lakes by lowering pH and stressing fish, frogs, and aquatic insects. A healthy lake holds steady in the slightly acidic to neutral range.</p>
+    <div class="dep-line"><strong>DEP rating:</strong> 6.5&ndash;8.5 = healthy; below 6.0 = acidified. Sand Pond is climbing into the ideal range, a good sign.</div>
+    <div class="chart-wrap"><canvas id="c3"></canvas></div>
+  </div>
+
+  <div class="tile">
+    <div class="tile-h"><p class="tile-name">Dissolved oxygen</p><span class="badge good">Healthy</span></div>
+    <p class="why"><strong>Why this matters:</strong> Fish, insects, and nearly every living thing in the pond need dissolved oxygen to breathe. Low DO is the warning signal that comes before fish kills. It drops when water warms or when decaying algae consume oxygen.</p>
+    <div class="dep-line"><strong>DEP rating:</strong> Above 7 mg/L = healthy; 5&ndash;7 = stressed; below 5 = harmful to fish. Sand Pond's 2023 reading of 8.7 was the strongest on record.</div>
+    <div class="chart-wrap"><canvas id="c4"></canvas></div>
+  </div>
+
+  <div class="tile">
+    <div class="tile-h"><p class="tile-name">Alkalinity</p><span class="badge caution">Watch</span></div>
+    <p class="why"><strong>Why this matters:</strong> Alkalinity is the lake's natural defense against acid rain. Think of it as antacid &mdash; it neutralizes incoming acidity so pH stays stable. Lakes with low alkalinity are vulnerable to permanent damage from atmospheric pollution.</p>
+    <div class="dep-line"><strong>DEP rating:</strong> Above 5 mg/L = adequately buffered; 2&ndash;5 = low buffering; below 2 = highly vulnerable. Sand Pond at 5&ndash;6 is borderline &mdash; worth monitoring.</div>
+    <div class="chart-wrap"><canvas id="c5"></canvas></div>
+  </div>
+
+  <div class="tile">
+    <div class="tile-h"><p class="tile-name">Conductivity</p><span class="badge good">Low</span></div>
+    <p class="why"><strong>Why this matters:</strong> Conductivity measures dissolved salts and minerals. A sudden rise typically means road salt runoff, septic leakage, or industrial pollution reaching the lake. Stable, low conductivity means the watershed is clean.</p>
+    <div class="dep-line"><strong>DEP rating:</strong> Below 50 &micro;S/cm = pristine; 50&ndash;200 = developed; above 200 = pollution likely. Sand Pond at 30&ndash;40 is excellent.</div>
+    <div class="chart-wrap"><canvas id="c6"></canvas></div>
+  </div>
+
+  <div class="tile">
+    <div class="tile-h"><p class="tile-name">True color</p><span class="badge good">Clear</span></div>
+    <p class="why"><strong>Why this matters:</strong> Color comes from tannins released by decaying leaves and bog drainage &mdash; the "tea" tint many Maine ponds have. It is natural, not pollution, but extreme color blocks light and reduces clarity. Stable color readings mean a stable watershed.</p>
+    <div class="dep-line"><strong>DEP rating:</strong> Below 25 SPU = clear; 25&ndash;50 = moderately stained; above 50 = darkly stained. Sand Pond's 7&ndash;15 is among the clearest in Maine.</div>
+    <div class="chart-wrap"><canvas id="c7"></canvas></div>
+  </div>
+
+</div>
+
+<h2>Maine DEP Scorecard 2025</h2>
+<p class="sub" style="margin-bottom:1.25rem">Maine DEP's official health rating across four categories.</p>
+<div class="scorecard-grid">
+  <div class="sc-tile" style="background:#EAF2F8;border-color:#5DADE2">
+    <p class="sc-cat" style="color:#1B4F72">Water quality trends</p>
+    <p class="sc-rate" style="color:#1B4F72">Good</p>
+    <p class="sc-desc" style="color:#1B4F72">Secchi stable. No algae blooms ever recorded.</p>
+  </div>
+  <div class="sc-tile" style="background:#FCF3CF;border-color:#F4D03F">
+    <p class="sc-cat" style="color:#7D5A00">Invasive plants</p>
+    <p class="sc-rate" style="color:#7D5A00">Fair</p>
+    <p class="sc-desc" style="color:#7D5A00">No invasives confirmed; survey overdue.</p>
+  </div>
+  <div class="sc-tile" style="background:#FCF3CF;border-color:#F4D03F">
+    <p class="sc-cat" style="color:#7D5A00">Shoreland &amp; habitat</p>
+    <p class="sc-rate" style="color:#7D5A00">Fair</p>
+    <p class="sc-desc" style="color:#7D5A00">Moderately impacted by shoreline activity.</p>
+  </div>
+  <div class="sc-tile" style="background:#F4F6F7;border-color:#BFC9CA">
+    <p class="sc-cat" style="color:#5D6D7E">Lake vulnerability</p>
+    <p class="sc-rate" style="color:#5D6D7E">Unknown</p>
+    <p class="sc-desc" style="color:#5D6D7E">Sediment and oxygen data insufficient.</p>
+  </div>
+</div>
+
+<div class="summary-box">
+  <p><strong>Bottom line:</strong> Sand Pond has been remarkably stable across forty years of monitoring. Clarity hovers around 14 ft year after year. Phosphorus is declining. pH and dissolved oxygen are healthy and improving. No algae blooms have ever been recorded.</p>
+  <p>Two things to keep an eye on: alkalinity sits at the low end of the safe range, and the 2023 clarity reading dropped to 10.8 ft &mdash; the lowest since 1999. The 2024 reading rebounded to 14.8 ft, suggesting 2023 was a single-year anomaly rather than the start of a trend.</p>
+</div>
+
+<p class="footer-note">
+<strong>Sources:</strong> Lake Stewards of Maine database ([lakesofmaine.org](http://lakesofmaine.org), MIDAS #3862, Station 1) for water clarity 1984&ndash;2024, chlorophyll-a, and 40-year chemistry averages. St.Germain Engineering Annual Monitoring Reports submitted to City of Sanford Planning &amp; Development for 2020&ndash;2023 detailed parameters. Maine DEP Lake Scorecard 2025. DEP rating thresholds from Maine Department of Environmental Protection lake classification standards. No measurements were recorded between 1985 and 1993. Sampling at Station 1, surface (0.5 ft), each August.
+</p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const FONT_FAMILY = "'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif";Chart.defaults.font.family = FONT_FAMILY;
+Chart.defaults.color = '#5D6D7E';
+
+const clarityData = [
+  {y:1984, v:15.1, mn:15.1, mx:15.1},
+  {y:1994, v:13.1, mn:11.5, mx:14.4},
+  {y:1995, v:12.1, mn:10.2, mx:14.1},
+  {y:1996, v:12.5, mn:11.5, mx:14.1},
+  {y:1997, v:12.8, mn:11.2, mx:13.8},
+  {y:1998, v:14.1, mn:11.2, mx:15.4},
+  {y:1999, v:12.8, mn:9.2,  mx:14.8},
+  {y:2000, v:14.8, mn:13.8, mx:15.1},
+  {y:2001, v:14.8, mn:14.4, mx:15.1},
+  {y:2002, v:17.7, mn:14.4, mx:19.7},
+  {y:2003, v:14.1, mn:12.1, mx:15.1},
+  {y:2004, v:14.8, mn:14.8, mx:14.8},
+  {y:2005, v:14.1, mn:11.5, mx:14.8},
+  {y:2006, v:13.5, mn:11.2, mx:14.8},
+  {y:2007, v:14.4, mn:14.1, mx:15.1},
+  {y:2008, v:14.1, mn:13.1, mx:14.8},
+  {y:2009, v:13.5, mn:13.1, mx:15.1},
+  {y:2010, v:15.1, mn:14.8, mx:15.4},
+  {y:2011, v:15.1, mn:14.8, mx:15.1},
+  {y:2012, v:14.8, mn:14.4, mx:15.1},
+  {y:2013, v:13.8, mn:13.8, mx:13.8},
+  {y:2014, v:13.5, mn:13.1, mx:13.8},
+  {y:2015, v:13.5, mn:13.1, mx:13.8},
+  {y:2016, v:13.5, mn:12.5, mx:14.1},
+  {y:2017, v:13.5, mn:12.8, mx:14.4},
+  {y:2018, v:13.8, mn:13.1, mx:15.7},
+  {y:2019, v:13.8, mn:13.5, mx:13.8},
+  {y:2020, v:13.5, mn:12.8, mx:14.8},
+  {y:2021, v:14.2, mn:14.2, mx:14.2},
+  {y:2022, v:13.78, mn:13.78, mx:13.78},
+  {y:2023, v:10.75, mn:10.75, mx:10.75},
+  {y:2024, v:14.8, mn:14.4, mx:15.1}
+];
+
+new Chart(document.getElementById('clarity'), {
+  data: {
+    datasets: [
+      {
+        type: 'line',
+        data: clarityData.map(d => ({x: d.y, y: d.mx})),
+        borderColor: 'transparent',
+        backgroundColor: 'rgba(174,214,241,0.45)',
+        pointRadius: 0,
+        fill: '+1',
+        spanGaps: true,
+        order: 2
+      },
+      {
+        type: 'line',
+        data: clarityData.map(d => ({x: d.y, y: d.mn})),
+        borderColor: 'transparent',
+        backgroundColor: 'transparent',
+        pointRadius: 0,
+        spanGaps: true,
+        order: 2
+      },
+      {
+        type: 'line',
+        data: clarityData.map(d => ({x: d.y, y: d.v})),
+        borderColor: '#2E86C1',
+        backgroundColor: 'transparent',
+        tension: 0.25,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        pointBackgroundColor: '#1B4F72',
+        borderWidth: 2.5,
+        spanGaps: true,
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1B4F72',
+        titleFont: { family: FONT_FAMILY, weight: '600' },
+        bodyFont: { family: FONT_FAMILY },
+        padding: 10,
+        cornerRadius: 6,
+        filter: ctx => ctx.datasetIndex === 2,
+        callbacks: {
+          title: ctx => 'Year ' + ctx[0].parsed.x,
+          label: ctx => {
+            const d = clarityData[ctx.dataIndex];
+            const range = d.mn === d.mx ? '' : ' (range ' + d.mn.toFixed(1) + '-' + d.mx.toFixed(1) + ')';
+            return 'Avg: ' + d.v.toFixed(1) + ' ft' + range;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { type: 'linear', min: 1983, max: 2025, grid: { color: 'rgba(93,109,126,0.08)' }, ticks: { stepSize: 5, callback: v => v } },
+      y: { min: 8, max: 21, grid: { color: 'rgba(93,109,126,0.08)' }, title: { display: true, text: 'Secchi depth (ft)', font: { size: 12, family: FONT_FAMILY }, color: '#5D6D7E' }, ticks: { callback: v => v + ' ft' } }
+    }
+  }
+});
+
+const chlData = [
+  {y:1984, v:4.1}, {y:1996, v:6.0}, {y:1997, v:5.7},
+  {y:1998, v:3.6}, {y:2003, v:4.3}, {y:2007, v:4.2}, {y:2018, v:3.0}
+];
+
+new Chart(document.getElementById('chlorophyll'), {
+  type: 'bar',
+  data: {
+    labels: chlData.map(d => d.y),
+    datasets: [{
+      data: chlData.map(d => d.v),
+      backgroundColor: chlData.map(d => d.v < 5 ? '#27AE60' : '#7DCEA0'),
+      borderRadius: 4,
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1B4F72',
+        titleFont: { family: FONT_FAMILY, weight: '600' },
+        bodyFont: { family: FONT_FAMILY },
+        padding: 10,
+        cornerRadius: 6,
+        callbacks: { label: ctx => 'Chlorophyll-a: ' + ctx.parsed.y.toFixed(1) + ' \µg/L' }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12, family: FONT_FAMILY } } },
+      y: { min: 0, max: 8, grid: { color: 'rgba(93,109,126,0.08)' }, title: { display: true, text: '\µg/L', font: { size: 12, family: FONT_FAMILY }, color: '#5D6D7E' } }
+    }
+  }
+});
+
+const yrs = ['2020','2021','2022','2023'];
+function makeChart(id, vals, color, fmt, yMin, yMax) {
+  new Chart(document.getElementById(id), {
+    type: 'line',
+    data: {
+      labels: yrs,
+      datasets: [{
+        data: vals,
+        borderColor: color,
+        backgroundColor: color + '22',
+        tension: 0.3,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBackgroundColor: color,
+        borderWidth: 2.5,
+        fill: true,
+        spanGaps: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1B4F72',
+          titleFont: { family: FONT_FAMILY, weight: '600' },
+          bodyFont: { family: FONT_FAMILY },
+          padding: 10,
+          cornerRadius: 6,
+          callbacks: { label: ctx => fmt(ctx.parsed.y) }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11, family: FONT_FAMILY } } },
+        y: { min: yMin, max: yMax, grid: { color: 'rgba(93,109,126,0.08)' }, ticks: { font: { size: 11, family: FONT_FAMILY }, callback: v => fmt(v) } }
+      }
+    }
+  });
+}
+
+makeChart('c2', [0.009, 0.006, 0.008, 0.005], '#27AE60', v => v.toFixed(3), 0, 0.012);
+makeChart('c3', [6.30, 6.25, 6.77, 6.96], '#8E44AD', v => v.toFixed(2), 5.5, 7.5);
+makeChart('c4', [7.30, 7.20, 6.68, 8.71], '#2E86C1', v => v.toFixed(1) + ' mg/L', 5, 10);
+makeChart('c5', [5.3, 6.0, 6.0, 5.4], '#CA8A04', v => v.toFixed(1) + ' mg/L', 3, 8);
+makeChart('c6', [38, 30, 32, 40], '#5D6D7E', v => v.toFixed(0), 20, 50);
+makeChart('c7', [10, null, null, 7.0], '#C0392B', v => v === null ? '\—' : v.toFixed(0), 0, 20);
+</script>
+
+</body>
+</html>
